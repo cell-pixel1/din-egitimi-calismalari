@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mekke Takım Yarışması</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Domine:wght@500..700&family=Nunito+Sans:wght@400;700;800;900&display=swap">
+<style>
+/* VOICE: lively classroom game show, warm and respectful
+   IDEA: a night caravan camp where teams compete around the fire
+   PICTURE: desert night with Kâbe, camels and a crescent framing the stage
+   COLOUR and TYPE: night ink, sand, gold, terracotta, teal; Domine + Nunito Sans
+   LAYOUT: sticky scoreboard on top, one big stage, large tap targets for a smart board */
+:root{color-scheme:light dark;--night:#1E2B30;--night2:#26363C;--sand:#F7F2E7;--sand2:#EDE4D1;--gold:#E9B872;--acc:#B3591A;--teal:#2E6B66;--ink:#1E2B30;--ok:#2F8F5B;--bad:#C0392B;--mist:#C8D3D2}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--sand);font:18px/1.5 'Nunito Sans',Arial,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:'Domine',Georgia,serif;margin:0;line-height:1.1;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;font-weight:800;color:var(--ink);background:var(--gold);transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.07)}button:active{transform:scale(.97)}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+button.ghost{background:transparent;color:var(--sand);border:2px solid #4A5F66}
+button:disabled{opacity:.45;cursor:default}
+input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid #4A5F66;background:#17232A;color:var(--sand);width:100%}
+.scene{position:fixed;inset:auto 0 0 0;height:240px;pointer-events:none;z-index:0}
+.scene svg{width:100%;height:100%}
+#top{position:sticky;top:0;z-index:5;background:rgba(23,35,42,.94);backdrop-filter:blur(6px);border-bottom:1px solid #34474E;padding:10px max(3vw,12px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#top .brand{font-family:Domine,serif;font-weight:700;font-size:20px;margin-right:auto;display:flex;align-items:center;gap:10px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:10px;background:#22323A;border-radius:999px;padding:6px 8px 6px 16px;border:3px solid transparent;font-weight:800}
+.chip .sc{background:var(--sand);color:var(--ink);border-radius:999px;padding:2px 14px;font-size:20px;min-width:56px;text-align:center}
+.chip.on{border-color:var(--gold);box-shadow:0 0 0 4px rgba(233,184,114,.25)}
+.chip .adj{min-height:32px;padding:0 10px;border-radius:999px;background:#34474E;color:var(--sand);font-size:16px}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 280px}
+.card{background:var(--sand);color:var(--ink);border-radius:22px;padding:clamp(20px,3vw,36px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.muted{color:#5A6166}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.round{background:var(--sand);color:var(--ink);border-radius:20px;padding:22px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:180px;border-top:10px solid var(--acc)}
+.round:nth-child(2){border-top-color:var(--teal)}.round:nth-child(3){border-top-color:var(--gold)}.round:nth-child(4){border-top-color:#7A5AA6}.round:nth-child(5){border-top-color:var(--night)}
+.round h3{font-size:24px}.round .pts{margin-top:auto;font-size:15px;color:#5A6166}
+.round.done{opacity:.6}
+.turn{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:20px;padding:8px 18px;border-radius:999px;color:#fff}
+.q{font-family:Domine,serif;font-size:clamp(24px,3.2vw,38px);line-height:1.25;margin:14px 0 22px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.opt{background:#FBF8F1;border:3px solid #E0D4BC;text-align:left;font-size:22px;min-height:72px;display:flex;gap:14px;align-items:center}
+.opt b{background:var(--night);color:var(--sand);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;flex:none}
+.opt.ok{background:#D8F0E0;border-color:var(--ok)}.opt.bad{background:#F6D9D4;border-color:var(--bad)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.timer{margin-left:auto;font-family:Domine,serif;font-size:34px;font-weight:700;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) var(--p,100%),#E0D4BC 0);color:var(--ink);position:relative}
+.timer span{background:var(--sand);width:70px;height:70px;border-radius:50%;display:grid;place-items:center}
+.msg{font-size:22px;font-weight:800;margin-top:18px;min-height:32px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 24px}
+.match .col{display:flex;flex-direction:column;gap:12px}
+.tile{background:#FBF8F1;border:3px solid #E0D4BC;text-align:left;font-weight:700;font-size:19px;min-height:64px}
+.tile.term{font-family:Domine,serif;font-size:21px}
+.tile.sel{border-color:var(--acc);background:#F6E3CC}
+.tile.lock{color:#fff;border-color:transparent;cursor:default}
+.tile.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.slots{display:grid;gap:10px;margin:18px 0}
+.slot{display:flex;align-items:center;gap:14px;min-height:62px;border:3px dashed #C9B996;border-radius:14px;padding:8px 14px;font-weight:700;font-size:19px}
+.slot .n{font-family:Domine,serif;font-weight:700;font-size:26px;color:var(--acc);width:34px}
+.slot.ok{border:3px solid var(--ok);background:#D8F0E0}.slot.bad{border:3px solid var(--bad);background:#F6D9D4}
+.pool{display:flex;flex-wrap:wrap;gap:12px}
+.pool .tile{flex:1 1 260px}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tf button{min-height:110px;font-size:30px;font-family:Domine,serif}
+.tf .d{background:var(--ok);color:#fff}.tf .y{background:var(--bad);color:#fff}
+.hints{display:grid;gap:12px;margin:18px 0}
+.hint{background:#FBF8F1;border-left:8px solid var(--teal);border-radius:12px;padding:14px 18px;font-size:22px;font-weight:700}
+.hint.hid{color:#9A9A92;border-left-color:#D6CCB6;font-weight:600}
+.answer{font-family:Domine,serif;font-size:36px;color:var(--acc);margin-top:8px}
+.award{display:flex;gap:10px;flex-wrap:wrap}
+.award button{color:#fff}
+.podium{display:flex;gap:18px;align-items:flex-end;justify-content:center;margin:30px 0 10px;flex-wrap:wrap}
+.pod{border-radius:18px 18px 0 0;width:min(220px,40vw);text-align:center;padding:18px 10px;color:#fff;font-weight:900}
+.pod .big{font-family:Domine,serif;font-size:42px}
+.setup-row{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.dot{width:22px;height:22px;border-radius:50%;flex:none}
+.confetti{position:fixed;top:-20px;width:12px;height:18px;z-index:9;animation:fall 3.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.small{font-size:15px}
+.opt:disabled,.tile:disabled{opacity:1}.opt:disabled:not(.ok):not(.bad){opacity:.55}.tf button:disabled{opacity:.6}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:600px){.match{grid-template-columns:1fr}.tf button{min-height:84px;font-size:24px}.scene{height:140px}main{padding-bottom:170px}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 1600 240" preserveAspectRatio="xMidYMax slice">
+<g fill="#F7F2E7" opacity=".8"><circle cx="160" cy="40" r="2.5"/><circle cx="420" cy="20" r="2"/><circle cx="760" cy="60" r="2.5"/><circle cx="1040" cy="30" r="2"/><circle cx="1300" cy="70" r="2.5"/><circle cx="1500" cy="24" r="2"/></g>
+<path d="M1380,30 A34,34 0 1 0 1380,98 A26,34 0 1 1 1380,30 Z" fill="#E9B872"/>
+<polygon points="0,170 120,110 240,160 380,90 520,150 700,100 860,165 1040,105 1200,160 1380,95 1600,150 1600,240 0,240" fill="#2C3D43"/>
+<path d="M0,190 Q400,150 800,185 T1600,175 L1600,240 L0,240 Z" fill="#C79A5B"/>
+<path d="M0,215 Q500,190 1000,212 T1600,205 L1600,240 L0,240 Z" fill="#D9B77E"/>
+<g transform="translate(1110,128) scale(.9)"><polygon points="0,20 25,6 90,6 65,20" fill="#3A3F42"/><rect y="20" width="65" height="64" fill="#1B1F22"/><polygon points="65,20 90,6 90,70 65,84" fill="#2A2F33"/><rect y="32" width="65" height="7" fill="#E9B872"/><polygon points="65,32 90,18 90,25 65,39" fill="#C99A55"/><rect x="40" y="52" width="14" height="24" rx="2" fill="#E9B872"/></g>
+<defs><g id="cm" fill="#1E2B30"><ellipse cx="40" cy="42" rx="30" ry="13"/><ellipse cx="37" cy="30" rx="15" ry="13"/><path d="M60,38 Q76,32 78,10 L88,10 Q90,34 68,50 Z"/><ellipse cx="89" cy="11" rx="9" ry="5.5"/><rect x="15" y="48" width="5" height="30" rx="2"/><rect x="25" y="48" width="5" height="30" rx="2"/><rect x="51" y="48" width="5" height="30" rx="2"/><rect x="61" y="48" width="5" height="30" rx="2"/></g></defs>
+<use href="#cm" transform="translate(120,128) scale(.7)"/><use href="#cm" transform="translate(200,132) scale(.7)"/><use href="#cm" transform="translate(280,128) scale(.7)"/>
+</svg>
+</div>
+
+<header id="top">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 90 90" aria-hidden="true"><polygon points="0,20 25,6 90,6 65,20" fill="#5A6166"/><rect y="20" width="65" height="64" fill="#0E1215"/><polygon points="65,20 90,6 90,70 65,84" fill="#2A2F33"/><rect y="32" width="65" height="7" fill="#E9B872"/></svg>Mekke Takım Yarışması</div>
+<div class="chips" id="chips"></div>
+<button class="ghost" id="homeBtn" hidden>Turlar</button>
+</header>
+
+<main id="app"></main>
+
+<script>
+{
+const COLORS=['#B3591A','#2E6B66','#6A4C9C','#2F6EA5'];
+const DEFAULT_NAMES=['Kervan','Zemzem','Hilal','Hurma'];
+const S={teams:[],turn:0,done:{},screen:'setup'};
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let timerId=null;
+
+/* ---------- sounds ---------- */
+let ac=null;
+function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type='triangle';const t=ac.currentTime;
+if(ok){o.frequency.setValueAtTime(523,t);o.frequency.setValueAtTime(784,t+.12)}else{o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.15)}
+g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.42)}catch(e){}}
+
+/* ---------- data (kitaptaki 1. ünite) ---------- */
+const QUIZ=[
+['Mekke’ye putperestliği getiren kabile hangisidir?',['Huzaalılar','Kureyş','Sadoğulları','Haşimoğulları'],0],
+['Kâbe’deki putların en büyüğü ve en meşhuru hangisiydi?',['Lat','Hübel','İsaf','Menat'],1],
+['Mekke’nin ileri gelenlerinin karar aldığı Darünnedve’yi kim kurdu?',['Haşim bin Abdümenaf','Abdülmuttalib','Kusay bin Kilab','Ebu Talib'],2],
+['Haşim bin Abdümenaf’ın Suriye ve Habeşistan ile yaptığı ticari anlaşmalara ne ad verilir?',['Hilfülfudul','İlaf','Biat','Ficar'],1],
+['Uzun süredir kayıp olan zemzem kuyusunu yeniden bulup açan kimdir?',['Abdülmuttalib','Kusay','Ebu Talib','Abdullah'],0],
+['Fillerle desteklenmiş ordusuyla Kâbe’yi yıkmaya gelen Yemen valisi kimdir?',['Necaşi','Ebu Süfyan','Ebrehe','Ebu Cehil'],2],
+['Cahiliye Dönemi’nde Hz. İbrahim’in dinine bağlı kalıp putlara tapmayanlara ne denir?',['Mevali','Bedevi','Hadari','Hanif'],3],
+['Peygamberimizi dört yaşına kadar Sadoğulları yurdunda büyüten sütannesi kimdir?',['Halime','Ümmü Eymen','Fatıma binti Esed','Amine'],0],
+['Peygamberimizin annesi Hz. Amine nerede vefat etti?',['Busra','Ebva','Taif','Yesrib'],1],
+['Dedesinin vefatından sonra Peygamberimizi kim himayesine aldı?',['Hz. Abbas','Hz. Hamza','Ebu Talib','Zübeyr'],2],
+['Hilfülfudul kimin evinde toplanan kabile temsilcileriyle kuruldu?',['Abdullah bin Cüdan','Ebu Cehil','Kusay bin Kilab','Ebu Süfyan'],0],
+['Habeşistan Necaşisi’nin huzurunda Müslümanların sözcülüğünü kim yaptı?',['Hz. Osman','Cafer bin Ebu Talib','Musab bin Umeyr','Selman Farisi'],1],
+['Kâfirun suresi müşriklerin hangi tavrına cevap niteliğindedir?',['Alay ve iftira','Fiilî saldırı','Anlaşma teklifi','Ambargo'],2],
+['Uhud Savaşı’nda Ayneyn Tepesi’ni terk etmeyen okçuların komutanı kimdir?',['Halid bin Velid','Abdullah bin Cübeyr','Hz. Hamza','Abdullah bin Cahş'],1],
+['Hendek kazılması fikrini veren sahabi kimdir?',['Selman Farisi','Hz. Osman','Cafer bin Ebu Talib','Musab bin Umeyr'],0],
+['Mekkeli müşriklerin İslam devletini resmen tanıdığı antlaşma hangisidir?',['İlaf','Hilfülfudul','Akabe','Hudeybiye'],3]
+];
+const PAIRS=[
+[['Asabiyet','Aynı soydan gelenlerin birlikte hareket etmesini sağlayan kabile dayanışması'],
+ ['Hanif','Putlara tapmayıp Hz. İbrahim’in dinine bağlı kalan kişi'],
+ ['Mevali','Hür sığınmacılar ile azat edilmiş köle ve cariyelerden oluşan ara sınıf'],
+ ['Darünnedve','Mekke’nin ileri gelenlerinin şehirle ilgili karar aldığı meclis'],
+ ['İlaf','Haşim’in ticaret için başka ülkelerle yaptığı anlaşmalar'],
+ ['Ümmülkura','Mekke’nin “şehirlerin anası” anlamına gelen ismi']],
+[['Hilfülfudul','Haksızlığa uğrayanlara yardım için kurulan Erdemliler Birliği'],
+ ['Ficar Savaşları','Haram aylarda ve Kâbe çevresinde yapılan savaşlar'],
+ ['Eyyamü’l-Arap','İntikam duygusunun yol açtığı kabileler arası savaşlar'],
+ ['Bedevi','Çölde göçebe hayat yaşayan, avcılık ve hayvancılık yapan Arap'],
+ ['Hadari','Şehirde yerleşik yaşayan, ticaret ve tarım yapan Arap'],
+ ['Rıdvan Biati','Hudeybiye’de bir ağacın altında yapılan bağlılık sözü']]
+];
+const CHRONO=[
+{t:'İslam’dan önce Mekke',e:['Hz. İbrahim’in, eşi Hacer ve oğlu İsmail’i Mekke’ye getirmesi','Kâbe’nin Hz. İbrahim ve Hz. İsmail tarafından yeniden inşası','Huzaa kabilesinin Mekke’ye putperestliği getirmesi','Kusay bin Kilab’ın Darünnedve’yi kurması','Haşim’in ilaf anlaşmalarını yapması']},
+{t:'Peygamberimizin çocukluğu',e:['Fil Vakası','Sütannesi Halime’nin yanında Sadoğulları yurdunda kalması','Annesi Amine’nin Ebva’da vefat etmesi','Dedesi Abdülmuttalib’in himayesinde yaşaması','Amcası Ebu Talib’in evine taşınması']},
+{t:'Risaletten sonra I',e:['Habeşistan’a ilk hicret (615)','Medine’ye Hicret (622)','Bedir Savaşı (624)','Uhud Savaşı (625)','Hendek Savaşı (627)']},
+{t:'Risaletten sonra II',e:['Habeşistan’a ikinci hicret (616)','Medine’ye Hicret (622)','Uhud Savaşı (625)','Hudeybiye Antlaşması (628)','Mekke’nin Fethi (630)']}
+];
+const TF=[
+['Mekke, tarım ve hayvancılığa çok elverişli, verimli bir vadidir.',false,'Mekke sıcak ve kurak bir vadidir; Kur’an’da “ekin bitmeyen bir vadi” olarak geçer. En önemli geçim kaynağı ticaretti.'],
+['Mekke’nin bilinen tarihi Hz. İbrahim’in ailesini Mekke’ye getirmesiyle başlar.',true,'Hz. İbrahim, eşi Hacer’i ve oğlu İsmail’i Mekke’ye getirmiştir.'],
+['Hübel, Safa Tepesi’ne konulmuş bir puttu.',false,'Safa’da İsaf, Merve’de Naile vardı. Hübel Kâbe’deki en büyük puttu.'],
+['Fil Vakası, Mekke’nin ve Kureyş’in saygınlığını artırmıştır.',true,'Ebrehe’nin ordusunun bozguna uğraması Mekke’nin itibarını artırdı.'],
+['“Cahiliye” kelimesi yalnızca okuma yazma bilmemek anlamına gelir.',false,'Cahiliye, doğrunun tersine inanmak ve yapılması gerekenin tersini yapmak anlamlarını da taşır.'],
+['Cahiliye Arapları haram aylarda savaşmayı yasak kabul ederdi.',true,'Zilkade, zilhicce, muharrem ve recep aylarında savaş yasaktı.'],
+['Mevali, Cahiliye toplumunun en alt tabakasıydı.',false,'En alt tabaka kölelerdi. Mevali hürler ile köleler arasında bir ara sınıftı.'],
+['Peygamberimiz Hilfülfudul’a amcası Zübeyr ile birlikte katıldı.',true,'Peygamberimiz bu antlaşmayı ömrü boyunca övgüyle anmıştır.'],
+['Peygamberimiz annesini kaybettiğinde sekiz yaşındaydı.',false,'Annesi Amine vefat ettiğinde Peygamberimiz altı yaşındaydı. Sekiz yaşında dedesini kaybetti.'],
+['Busra’daki rahip, Ebu Talib’e yeğenini Şam’a götürmemesini tavsiye etti.',true,'Ebu Talib bu tavsiye üzerine mallarını Busra’da satıp Mekke’ye döndü.'],
+['Uhud Savaşı Müslümanların kesin zaferiyle sonuçlandı.',false,'Uhud’da kesin bir sonuç alınamadı; 70 sahabi şehit oldu.'],
+['Mekke’nin Fethi’nde Peygamberimiz Mekkeliler için genel af ilan etti.',true,'Peygamberimiz şehre tevazu ile girdi ve genel af ilan etti.'],
+['Habeşistan Necaşisi putperest bir kraldı.',false,'Necaşi Ashame adil ve Hristiyan bir kraldı, Arapça da biliyordu.'],
+['Hendek Savaşı’ndan sonra Mekkeli müşrikler bir daha Medine’ye saldıramadı.',true,'Müşriklerin Hicret’ten sonra başlayan saldırıları Hendek ile sona erdi.']
+];
+const WHO=[
+['Zemzem',['Ben bir suyum.','Su ve erzak tükenince Hz. Hacer ile Hz. İsmail’e Allah’ın yardımıyla ulaştım.','Uzun süre kayboldum; Abdülmuttalib beni yeniden ortaya çıkardı.']],
+['Ebu Talib',['Haşimoğulları’nın reisiydim.','Hacılara su ve yiyecek temini görevimi kardeşim Abbas’a bıraktım.','Babamın vasiyetiyle yeğenimi sekiz yaşından itibaren evimde büyüttüm.']],
+['Darünnedve',['Ben bir mekânım.','Mekke’nin önde gelen aileleri bende toplanıp karar alırdı.','Beni Kusay bin Kilab kurdu.']],
+['Habeşistan',['Ben bir ülkeyim.','Adil ve Arapça bilen bir kralım vardı.','Baskı gören Müslümanlar 615 ve 616’da bana sığındı.']],
+['Hendek',['Ben bir savunma yöntemiyim.','Araplar beni daha önce pek bilmiyordu.','Selman Farisi’nin önerisiyle Medine’nin kuzeyine kazıldım.']],
+['Ebrehe',['Ben bir yöneticiyim.','Sana’da Kulleys adlı ihtişamlı bir kilise yaptırdım.','Fillerle desteklenen ordumla Kâbe’yi yıkmaya geldim ama başaramadım.']],
+['Hudeybiye Antlaşması',['Ben bir anlaşmayım.','Bazı maddelerim Müslümanların aleyhine gibi görünüyordu.','628’de imzalandım; Mekkeliler İslam devletini benimle tanıdı.']],
+['Halime',['Vahalardan Mekke’ye çocuk almaya geldim.','Sadoğulları yurdunda yaşıyordum.','Peygamberimiz dört yaşına kadar benim yanımda kaldı.']]
+];
+const ROUNDS=[
+{id:'quiz',name:'Bilgi Yarışması',desc:'Sırası gelen takım 30 saniyede cevaplar. Bilemezse diğer takımlar soruyu çalabilir.',pts:'Doğru: 10 puan · Çalma: 5 puan'},
+{id:'match',name:'Kavram Eşleştirme',desc:'Takımlar sırayla bir kavram ve tanımını eşleştirir. İki tahta, 12 kavram.',pts:'Her doğru eşleşme: 10 puan'},
+{id:'chrono',name:'Kronolojik Sıralama',desc:'Her takım kendi olay setini doğru sıraya dizer.',pts:'Doğru sıra başına 4 puan · Tamamı doğru: +5'},
+{id:'tf',name:'Doğru mu Yanlış mı?',desc:'Hızlı tur! Sırası gelen takım 15 saniyede karar verir.',pts:'Doğru cevap: 5 puan'},
+{id:'who',name:'Ben Kimim?',desc:'Final turu. İpuçları açıldıkça puan düşer, ilk doğru bilen takım kazanır.',pts:'1. ipucu 30 · 2. ipucu 20 · 3. ipucu 10'}
+];
+
+/* ---------- scoreboard ---------- */
+function chips(){
+  const el=$('#chips');
+  if(!S.teams.length){el.innerHTML='';return}
+  el.innerHTML=S.teams.map((t,i)=>`<div class="chip ${i===S.turn&&S.screen!=='menu'&&S.screen!=='end'?'on':''}" style="background:${t.color}"><span style="color:#fff">${esc(t.name)}</span><span class="sc" id="sc${i}">${t.score}</span><button class="adj" data-adj="${i}" data-v="-5" aria-label="${esc(t.name)} takımından 5 puan düş">−</button><button class="adj" data-adj="${i}" data-v="5" aria-label="${esc(t.name)} takımına 5 puan ekle">+</button></div>`).join('');
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;add(+b.dataset.adj,+b.dataset.v,false)});
+function add(i,v,sound=true){S.teams[i].score+=v;chips();if(sound&&v>0)beep(true)}
+function next(){S.turn=(S.turn+1)%S.teams.length;chips()}
+const team=()=>S.teams[S.turn];
+const turnTag=()=>`<span class="turn" style="background:${team().color}">Sıra: ${esc(team().name)}</span>`;
+$('#homeBtn').onclick=()=>menu();
+
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function startTimer(sec,onEnd){
+  stopTimer();let left=sec;const el=$('#timer');if(!el)return;
+  const draw=()=>{el.style.setProperty('--p',(left/sec*100)+'%');el.firstElementChild.textContent=left};
+  draw();timerId=setInterval(()=>{left--;draw();if(left<=0){stopTimer();beep(false);onEnd()}},1000);
+}
+
+/* ---------- setup ---------- */
+function setup(){
+  S.screen='setup';stopTimer();$('#homeBtn').hidden=true;chips();
+  app.innerHTML=`<div class="card" style="max-width:720px;margin:0 auto">
+  <p class="muted" style="margin:0 0 6px;font-weight:800">9. Sınıf · Peygamberimizin Hayatı · 1. Ünite</p>
+  <h1 style="font-size:clamp(32px,5vw,50px)">Peygamberimizin Hayatında Önemli Bir Şehir: Mekke</h1>
+  <p style="font-size:19px">Sınıfı takımlara ayırın, takım adlarını yazın ve yarışmayı başlatın. Beş tur var: bilgi yarışması, kavram eşleştirme, kronolojik sıralama, doğru-yanlış ve Ben Kimim? finali.</p>
+  <div style="display:flex;gap:10px;margin:18px 0 16px;flex-wrap:wrap" id="cnt">${[2,3,4].map(n=>`<button class="ghost" data-n="${n}" style="color:var(--ink);border-color:#C9B996">${n} takım</button>`).join('')}</div>
+  <div id="names"></div>
+  <button id="go" style="margin-top:10px;font-size:22px;padding:14px 30px">Yarışmayı başlat</button>
+  </div>`;
+  let n=2;
+  const draw=()=>{$('#names').innerHTML=Array.from({length:n},(_,i)=>`<div class="setup-row"><span class="dot" style="background:${COLORS[i]}"></span><label class="small" for="tn${i}" style="width:80px;font-weight:800">${i+1}. takım</label><input id="tn${i}" value="${DEFAULT_NAMES[i]}" maxlength="18"></div>`).join('');
+    document.querySelectorAll('#cnt button').forEach(b=>{b.style.background=+b.dataset.n===n?'var(--gold)':'transparent'})};
+  draw();
+  $('#cnt').onclick=e=>{const b=e.target.closest('[data-n]');if(b){n=+b.dataset.n;draw()}};
+  $('#go').onclick=()=>{S.teams=Array.from({length:n},(_,i)=>({name:($('#tn'+i).value.trim()||DEFAULT_NAMES[i]),color:COLORS[i],score:0}));S.turn=0;S.done={};menu()};
+}
+
+/* ---------- menu ---------- */
+function menu(){
+  S.screen='menu';stopTimer();$('#homeBtn').hidden=true;chips();
+  app.innerHTML=`<h2 style="font-size:clamp(28px,4vw,44px);margin-bottom:8px">Bir tur seçin</h2>
+  <p style="color:var(--mist);margin:0 0 20px">Turları sırayla oynamanız önerilir. Puanları üstteki + / − düğmeleriyle elle de düzeltebilirsiniz.</p>
+  <div class="grid">${ROUNDS.map((r,i)=>`<button class="round ${S.done[r.id]?'done':''}" data-r="${r.id}"><span class="small" style="font-weight:900;color:#5A6166">${i+1}. TUR${S.done[r.id]?' · oynandı':''}</span><h3>${r.name}</h3><span style="font-weight:600">${r.desc}</span><span class="pts">${r.pts}</span></button>`).join('')}
+  <button class="round" data-r="end" style="background:var(--gold);border-top-color:var(--acc)"><span class="small" style="font-weight:900">SONUÇ</span><h3>Yarışmayı bitir</h3><span style="font-weight:600">Kazanan takımı ilan et.</span></button></div>
+  <p style="margin-top:22px"><button class="ghost" id="reset">Takımları değiştir</button></p>`;
+  app.querySelector('.grid').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;$('#homeBtn').hidden=false;({quiz,match,chrono,tf,who,end})[r]()};
+  $('#reset').onclick=setup;
+}
+
+/* ---------- 1 quiz ---------- */
+function quiz(){
+  S.screen='quiz';const qs=shuffle(QUIZ);let k=0;
+  const show=()=>{
+    if(k>=qs.length){S.done.quiz=true;return roundEnd('Bilgi Yarışması')}
+    const [q,o,a]=qs[k];chips();
+    app.innerHTML=`<div class="card">
+    <div class="bar" style="margin:0">${turnTag()}<span class="muted" style="font-weight:800">Soru ${k+1} / ${qs.length}</span><div class="timer" id="timer"><span>30</span></div></div>
+    <p class="q">${esc(q)}</p>
+    <div class="opts">${o.map((t,i)=>`<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b>${esc(t)}</button>`).join('')}</div>
+    <div class="msg" id="msg"></div><div class="bar" id="after"></div></div>`;
+    let answered=false;
+    const finish=(i)=>{
+      if(answered)return;answered=true;stopTimer();
+      const btns=app.querySelectorAll('.opt');btns.forEach(b=>b.disabled=true);btns[a].classList.add('ok');
+      if(i===a){add(S.turn,10);$('#msg').className='msg ok';$('#msg').textContent=`Doğru! ${team().name} +10 puan`;
+        $('#after').innerHTML=`<button id="nx">Sonraki soru →</button>`}
+      else{if(i!=null)btns[i].classList.add('bad');beep(false);$('#msg').className='msg bad';$('#msg').textContent=(i==null?'Süre doldu! ':'Yanlış. ')+'Doğru cevap: '+o[a];
+        const others=S.teams.map((t,j)=>j===S.turn?'':`<button data-steal="${j}" style="background:${t.color};color:#fff">${esc(t.name)} çaldı +5</button>`).join('');
+        $('#after').innerHTML=`<span style="font-weight:800">Soruyu bilen başka takım var mı?</span> ${others}<button id="nx">Sonraki soru →</button>`}
+      $('#after').onclick=e=>{const s=e.target.closest('[data-steal]');if(s){add(+s.dataset.steal,5);$('#after').querySelectorAll('[data-steal]').forEach(b=>b.disabled=true)}
+        if(e.target.id==='nx'){k++;next();show()}};
+    };
+    app.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(b)finish(+b.dataset.i)};
+    startTimer(30,()=>finish(null));
+  };
+  show();
+}
+
+/* ---------- 2 match ---------- */
+function match(){
+  S.screen='match';let board=0;
+  const show=()=>{
+    if(board>=PAIRS.length){S.done.match=true;return roundEnd('Kavram Eşleştirme')}
+    const pairs=PAIRS[board];const terms=shuffle(pairs.map((p,i)=>i)),defs=shuffle(pairs.map((p,i)=>i));let selT=null,left=pairs.length;chips();
+    app.innerHTML=`<div class="card"><div class="bar" style="margin:0 0 16px">${turnTag()}<span class="muted" style="font-weight:800">Tahta ${board+1} / ${PAIRS.length} · Önce kavrama, sonra tanımına dokunun</span></div>
+    <div class="match"><div class="col">${terms.map(i=>`<button class="tile term" data-t="${i}">${esc(pairs[i][0])}</button>`).join('')}</div>
+    <div class="col">${defs.map(i=>`<button class="tile" data-d="${i}">${esc(pairs[i][1])}</button>`).join('')}</div></div>
+    <div class="msg" id="msg"></div><div class="bar" id="after"></div></div>`;
+    app.querySelector('.match').onclick=e=>{
+      const t=e.target.closest('[data-t]'),d=e.target.closest('[data-d]');
+      if(t&&!t.classList.contains('lock')){app.querySelectorAll('.term').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');selT=+t.dataset.t;return}
+      if(d&&!d.classList.contains('lock')){
+        if(selT===null){$('#msg').className='msg bad';$('#msg').textContent='Önce soldan bir kavram seçin.';return}
+        const tb=app.querySelector(`[data-t="${selT}"]`);
+        if(+d.dataset.d===selT){[tb,d].forEach(x=>{x.classList.remove('sel');x.classList.add('lock');x.style.background=team().color;x.disabled=true});
+          add(S.turn,10);$('#msg').className='msg ok';$('#msg').textContent=`Doğru! ${team().name} +10 puan`;left--}
+        else{beep(false);d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400);tb.classList.remove('sel');$('#msg').className='msg bad';$('#msg').textContent=`Yanlış eşleşme. Sıra diğer takımda.`}
+        selT=null;next();
+        app.querySelector('.turn').outerHTML=turnTag();
+        if(left===0)$('#after').innerHTML=`<button id="nx">${board+1<PAIRS.length?'Sonraki tahta →':'Turu bitir →'}</button>`;
+      }
+    };
+    $('#after').onclick=e=>{if(e.target.id==='nx'){board++;show()}};
+  };
+  show();
+}
+
+/* ---------- 3 chrono ---------- */
+function chrono(){
+  S.screen='chrono';const sets=shuffle(CHRONO);let k=0;const rounds=Math.max(S.teams.length,2);
+  const show=()=>{
+    if(k>=rounds){S.done.chrono=true;return roundEnd('Kronolojik Sıralama')}
+    const set=sets[k%sets.length];const pool=shuffle(set.e.map((x,i)=>i));let placed=[];chips();
+    const draw=()=>{
+      app.innerHTML=`<div class="card"><div class="bar" style="margin:0">${turnTag()}<span class="muted" style="font-weight:800">Set: ${esc(set.t)}</span></div>
+      <p class="q" style="font-size:clamp(22px,2.6vw,30px)">Olayları <b>en eskiden en yeniye</b> sıralayın. Aşağıdaki kartlara sırayla dokunun.</p>
+      <div class="slots">${set.e.map((_,i)=>`<div class="slot" data-s="${i}"><span class="n">${i+1}</span><span>${placed[i]!=null?esc(set.e[placed[i]]):''}</span></div>`).join('')}</div>
+      <div class="pool">${pool.filter(i=>!placed.includes(i)).map(i=>`<button class="tile" data-p="${i}">${esc(set.e[i])}</button>`).join('')}</div>
+      <div class="msg" id="msg"></div>
+      <div class="bar" id="after"><button class="ghost" id="undo" style="color:var(--ink);border-color:#C9B996">Geri al</button><button id="check" ${placed.length<set.e.length?'disabled':''}>Kontrol et</button></div></div>`;
+      app.querySelector('.pool').onclick=e=>{const b=e.target.closest('[data-p]');if(b){placed.push(+b.dataset.p);draw()}};
+      $('#undo').onclick=()=>{placed.pop();draw()};
+      $('#check').onclick=()=>{
+        let c=0;app.querySelectorAll('.slot').forEach((s,i)=>{const ok=placed[i]===i;if(ok)c++;s.classList.add(ok?'ok':'bad');if(!ok)s.lastElementChild.innerHTML=esc(set.e[placed[i]])+`<br><span class="small" style="color:var(--ok)">Doğrusu: ${esc(set.e[i])}</span>`});
+        const pts=c*4+(c===set.e.length?5:0);if(pts)add(S.turn,pts);else beep(false);
+        $('#msg').className='msg '+(c===set.e.length?'ok':'bad');$('#msg').textContent=`${c} / ${set.e.length} doğru · ${team().name} +${pts} puan`;
+        $('#after').innerHTML=`<button id="nx">${k+1<rounds?'Sıradaki takım →':'Turu bitir →'}</button>`;
+        $('#nx').onclick=()=>{k++;next();show()};
+      };
+    };
+    draw();
+  };
+  show();
+}
+
+/* ---------- 4 true/false ---------- */
+function tf(){
+  S.screen='tf';const qs=shuffle(TF);let k=0;
+  const show=()=>{
+    if(k>=qs.length){S.done.tf=true;return roundEnd('Doğru mu Yanlış mı?')}
+    const [q,a,ex]=qs[k];chips();
+    app.innerHTML=`<div class="card"><div class="bar" style="margin:0">${turnTag()}<span class="muted" style="font-weight:800">${k+1} / ${qs.length}</span><div class="timer" id="timer"><span>15</span></div></div>
+    <p class="q">${esc(q)}</p>
+    <div class="tf"><button class="d" data-v="1">Doğru</button><button class="y" data-v="0">Yanlış</button></div>
+    <div class="msg" id="msg"></div><p id="ex" style="font-size:19px;margin:6px 0 0"></p><div class="bar" id="after"></div></div>`;
+    let done=false;
+    const fin=v=>{if(done)return;done=true;stopTimer();app.querySelectorAll('.tf button').forEach(b=>b.disabled=true);
+      const ok=v!=null&&(v===a);if(ok){add(S.turn,5)}else beep(false);
+      $('#msg').className='msg '+(ok?'ok':'bad');$('#msg').textContent=(v==null?'Süre doldu! ':ok?'Bildiniz! +5 · ':'Olmadı. ')+'Cevap: '+(a?'DOĞRU':'YANLIŞ');
+      $('#ex').textContent=ex;$('#after').innerHTML=`<button id="nx">Sonraki →</button>`;$('#nx').onclick=()=>{k++;next();show()}};
+    app.querySelector('.tf').onclick=e=>{const b=e.target.closest('[data-v]');if(b)fin(b.dataset.v==='1')};
+    startTimer(15,()=>fin(null));
+  };
+  show();
+}
+
+/* ---------- 5 who am I ---------- */
+function who(){
+  S.screen='who';const qs=shuffle(WHO);let k=0;
+  const show=()=>{
+    if(k>=qs.length){S.done.who=true;return roundEnd('Ben Kimim?')}
+    const [ans,h]=qs[k];let open=1,solved=false;chips();
+    const draw=()=>{
+      const val=[30,20,10][open-1];
+      app.innerHTML=`<div class="card"><div class="bar" style="margin:0"><span class="turn" style="background:var(--night)">Final · Herkes yarışır</span><span class="muted" style="font-weight:800">${k+1} / ${qs.length}</span></div>
+      <p class="q">Ben kimim? Ben neyim?</p>
+      <div class="hints">${h.map((t,i)=>`<div class="hint ${i<open?'':'hid'}">${i+1}. ipucu: ${i<open?esc(t):'gizli'}</div>`).join('')}</div>
+      ${solved?`<p class="answer">${esc(ans)}</p>`:`<p style="font-weight:900;font-size:22px;margin:0">Şu an değeri: <span style="color:var(--acc)">${val} puan</span></p>`}
+      <div class="bar" id="ctl">
+      ${solved?`<button id="nx">Sonraki →</button>`:`${open<3?`<button class="ghost" id="more" style="color:var(--ink);border-color:#C9B996">Yeni ipucu aç</button>`:''}
+      <div class="award">${S.teams.map((t,i)=>`<button data-w="${i}" style="background:${t.color}">${esc(t.name)} bildi</button>`).join('')}</div>
+      <button class="ghost" id="show" style="color:var(--ink);border-color:#C9B996">Kimse bilemedi, cevabı göster</button>`}</div></div>`;
+      $('#ctl').onclick=e=>{const w=e.target.closest('[data-w]');
+        if(w){add(+w.dataset.w,val);solved=true;draw()}
+        else if(e.target.id==='more'){open++;draw()}
+        else if(e.target.id==='show'){solved=true;beep(false);draw()}
+        else if(e.target.id==='nx'){k++;show()}};
+    };
+    draw();
+  };
+  show();
+}
+
+function roundEnd(name){
+  stopTimer();chips();
+  const r=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  app.innerHTML=`<div class="card" style="text-align:center"><p class="muted" style="font-weight:800;margin:0">Tur bitti</p><h2 style="font-size:clamp(28px,4vw,44px);margin:6px 0 16px">${esc(name)}</h2>
+  <p style="font-size:22px">Şu an önde: <b style="color:${r[0].color}">${esc(r[0].name)}</b> (${r[0].score} puan)</p>
+  <button id="bk" style="font-size:20px">Turlara dön</button></div>`;
+  $('#bk').onclick=menu;
+}
+
+function end(){
+  S.screen='end';stopTimer();chips();$('#homeBtn').hidden=false;
+  const r=S.teams.slice().sort((a,b)=>b.score-a.score);
+  const top=r[0].score,winners=r.filter(t=>t.score===top);
+  const order=r.length>=3?[r[1],r[0],r[2],...r.slice(3)]:r;
+  const hts={0:260,1:200,2:160,3:130};
+  app.innerHTML=`<div class="card" style="text-align:center"><p class="muted" style="font-weight:800;margin:0">Yarışma sonucu</p>
+  <h1 style="font-size:clamp(32px,5vw,54px);margin-top:6px">${winners.length>1?'Berabere!':'Tebrikler, '+esc(r[0].name)+'!'}</h1>
+  <div class="podium">${order.map(t=>{const rank=r.indexOf(t);return `<div class="pod" style="background:${t.color};height:${hts[rank]||120}px"><div>${rank+1}.</div><div>${esc(t.name)}</div><div class="big">${t.score}</div></div>`}).join('')}</div>
+  <p style="font-size:19px">Mekke’yi tanımak, risalet sürecini anlamaktır. Hepinizin emeğine sağlık!</p>
+  <div class="bar" style="justify-content:center"><button id="again">Yeni yarışma</button><button class="ghost" id="bk" style="color:var(--ink);border-color:#C9B996">Turlara dön</button></div></div>`;
+  $('#again').onclick=setup;$('#bk').onclick=menu;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const cs=['#E9B872','#B3591A','#2E6B66','#F7F2E7','#6A4C9C'];for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4800)}}
+  beep(true);
+}
+
+setup();
+}
+</script>
+</body>
+</html>

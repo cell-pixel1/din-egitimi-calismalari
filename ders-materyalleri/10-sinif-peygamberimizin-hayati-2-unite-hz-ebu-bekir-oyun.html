@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hz. Ebu Bekir Oyunu</title>
+<meta name="claude:search" content="Sınıf için interaktif ders oyunu: 10. sınıf Peygamberimizin Hayatı dersi 2. ünite, Hz. Ebu Bekir. Üç bölüm var: iki takımlı bilgi yarışması, lakap ve olay eşleştirme, Hicret ve Medine dönemi olaylarını sıralama. Koyu yeşil zemin, altın süslemeli bir yarışma panosu gibi görünür; akıllı tahtada ve telefonda oynanır.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500..700&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+/* VOICE: sınıfta coşkulu ama ağırbaşlı bir yarışma panosu
+   IDEA: tahtaya asılan altın çerçeveli bir hat levhası; oyun onun içinde oynanır
+   PICTURE: oyun panosu (soru kartı, şıklar, skor) ilk ekranın kendisi
+   COLOUR and TYPE: derin yeşil-mavi zemin, altın vurgu, fildişi yazı; EB Garamond başlık + Nunito Sans metin
+   LAYOUT: üstte sekmeler, ortada tek pano, 600px altında tek sütun */
+:root{color-scheme:dark;--bg:#163230;--board:#1F3B3A;--card:#29504E;--ink:#F3EEE2;--soft:#C9D6D2;--gold:#D9B25F;--ok:#6FCF97;--bad:#F2876B;--line:rgba(217,178,95,.35)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Nunito Sans',Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:'EB Garamond',Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:24px max(4vw,16px) 0;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,46px)}
+.top p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);padding:8px 18px;font-weight:700;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--gold);color:#1F2D2C;border-color:var(--gold)}
+.wrap{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+.board{background:var(--board);border:2px solid var(--gold);border-radius:18px;padding:clamp(18px,3vw,40px);position:relative;box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 0 0 8px var(--board),inset 0 0 0 9px var(--line)}
+.muted{color:var(--soft)}
+.btn{background:var(--gold);color:#1F2D2C;font-weight:800;padding:10px 22px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+</style>
+<header class="top">
+<div><h1>Sıddık’ın İzinde</h1><p>10. Sınıf Peygamberimizin Hayatı · 2. Ünite: Hz. Ebu Bekir</p></div>
+<nav class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-tab="quiz">Bilgi yarışması</button>
+<button role="tab" aria-selected="false" data-tab="match">Eşleştirme</button>
+<button role="tab" aria-selected="false" data-tab="sort">Sıralama</button>
+</nav>
+</header>
+
+<style>
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.team{background:var(--card);border-radius:12px;padding:12px 16px;border:2px solid transparent;transition:border-color .2s}
+.team.on{border-color:var(--gold)}
+.team input{background:transparent;border:0;color:var(--ink);font:700 16px 'Nunito Sans',sans-serif;width:100%;padding:2px 0}
+.team b{font:700 40px/1 'EB Garamond',Georgia,serif;color:var(--gold)}
+.qmeta{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:15px;margin-bottom:10px}
+.timer{height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.timer i{display:block;height:100%;background:var(--gold);width:100%}
+.q{font:600 clamp(26px,3.2vw,40px)/1.2 'EB Garamond',Georgia,serif;margin:0 0 24px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opts button{background:var(--card);text-align:left;padding:16px 18px;font-size:clamp(17px,1.8vw,21px);display:flex;gap:12px;align-items:center;border:2px solid transparent;transition:transform .15s,border-color .15s}
+.opts button:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}
+.opts button span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;color:var(--gold)}
+.opts button.ok{background:#2E6B4F;border-color:var(--ok)}
+.opts button.bad{background:#6E3A2E;border-color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{margin-top:20px;padding:14px 18px;border-radius:12px;background:rgba(0,0,0,.2);display:none}
+.fb.show{display:block}
+.fb strong{color:var(--gold)}
+.setup{display:grid;gap:18px}
+.end{text-align:center;padding:20px 0}
+.end h2{font-size:clamp(34px,5vw,52px);color:var(--gold);margin-bottom:8px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+</style>
+<main class="wrap">
+<section id="quiz" class="board"></section>
+
+<style>
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 28px}
+.mcol{display:grid;gap:10px;align-content:start}
+.mcol button{background:var(--card);text-align:left;padding:12px 16px;border:2px solid transparent;transition:border-color .15s,opacity .3s}
+.mcol button.sel{border-color:var(--gold)}
+.mcol button.done{background:#2E6B4F;border-color:var(--ok);cursor:default}
+.mcol button.wrong{animation:shake .35s;border-color:var(--bad)}
+.mcol .term{font-weight:800;font-size:19px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:20px}
+.mhead h2{font-size:clamp(26px,3vw,36px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:transparent;border:1px solid var(--line);padding:6px 14px;font-size:15px;color:var(--soft)}
+.chips button.on{background:var(--card);color:var(--ink);border-color:var(--gold)}
+@media(max-width:600px){.mgrid{grid-template-columns:1fr 1fr;gap:10px}.mcol button{padding:10px;font-size:15px}.mcol .term{font-size:16px}}
+</style>
+<section id="match" class="board" hidden></section>
+
+<style>
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.sgrid h3{margin:0 0 10px;font-size:15px;color:var(--gold)}
+.slist{display:grid;gap:10px;align-content:start;min-height:120px;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.slist button{background:var(--card);text-align:left;padding:12px 14px;display:flex;gap:12px;align-items:center;border:2px solid transparent}
+.slist button em{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--gold);font-weight:800}
+.slist button.ok{border-color:var(--ok)}
+.slist button.bad{border-color:var(--bad)}
+.slist .empty{color:var(--soft);font-size:15px;padding:8px}
+@media(max-width:600px){.sgrid{grid-template-columns:1fr}}
+</style>
+<section id="sort" class="board" hidden></section>
+<p class="muted" style="font-size:14px;margin-top:16px">Sorular ve bilgiler 10. sınıf Peygamberimizin Hayatı ders kitabının 2. ünitesine dayanır.</p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Sekmeler ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['quiz','match','sort'].forEach(id=>$('#'+id).hidden=id!==b.dataset.tab);
+}));
+
+/* ---------- Bilgi yarışması ---------- */
+const QS=[
+['Hz. Ebu Bekir’in Cahiliye Dönemi’ndeki adı neydi?',['Abdülkâbe','Abdüluzza','Abdullah','Abdurrahman'],0,'Müslüman olunca Hz. Peygamber ona Abdullah adını verdi.'],
+['Hz. Peygamber’in sözlerine tereddütsüz güvendiği için verilen lakap hangisidir?',['Atik','Sıddık','Evvah','Zülhilal'],1,'En bilinen lakabıdır; “Ebu Bekir Sıddık” olarak literatüre yerleşmiştir.'],
+['Mal varlığını Allah yolunda harcadığı için verilen lakap hangisidir?',['Emîrülhac','Atik','Zülhilal','Evvah'],2,'Zülhilal lakabı cömertliğini anlatır.'],
+['Çok merhametli olması nedeniyle verilen lakap hangisidir?',['Evvah','Sıddık','Atik','Halifetü Resulillah'],0,'Evvah: çok merhametli.'],
+['Hz. Ebu Bekir Kureyş’in hangi koluna mensuptur?',['Haşimoğulları','Ümeyyeoğulları','Teymoğulları','Mahzumoğulları'],2,'Teymoğulları Mekke’de güçlü bir kabile sayılmazdı ama Hz. Ebu Bekir sözü dinlenen biriydi.'],
+['Hz. Ebu Bekir’in babasının adı nedir?',['Ebu Talib','Ebu Kuhafe','Ebu Süfyan','Ebu Leheb'],1,'Annesi Ümmülhayr Selma binti Sahr, babası Ebu Kuhafe’dir.'],
+['İslam’dan önce Darünnedve’de üstlendiği “eşnak” görevi neyle ilgilidir?',['Hacılara su dağıtmak','Kâbe’nin anahtarını korumak','Zararların tespiti ve diyetlerin ödenmesi','Savaşta sancak taşımak'],2,'Eşnak, zararların tespiti ve diyetlerin ödenmesiyle ilgili bir görevdir.'],
+['Arap kabilelerinin soyunu inceleyen ilme ne ad verilir?',['Ensab','Siyer','Tefsir','Hitabet'],0,'Ensab bilgisi, tebliğde kabilelerle akrabalık bağlarını ortaya çıkarmayı kolaylaştırdı.'],
+['Hz. Ebu Bekir’in satın alıp azat ettiği, eziyet gören köle kimdir?',['Zeyd bin Sabit','Bilal-i Habeşi','Abdullah bin Ureykıt','Talha bin Ubeydullah'],1,'Başta Bilal-i Habeşi olmak üzere pek çok köleyi azat etti.'],
+['Aşağıdakilerden hangisi Hz. Ebu Bekir vesilesiyle Müslüman olanlar arasında sayılmaz?',['Osman bin Affan','Zübeyr bin Avvam','Hz. Ali','Abdurrahman bin Avf'],2,'Kitapta sayılanlar: Osman bin Affan, Talha bin Ubeydullah, Sad bin Ebi Vakkas, Zübeyr bin Avvam, Abdurrahman bin Avf.'],
+['Hz. Ebu Bekir hangi ülkeye hicret etmek istemiş, ancak Hz. Peygamber’i yalnız bırakmamak için vazgeçmiştir?',['Taif','Yemen','Habeşistan','Suriye'],2,'Peygamber Efendimiz’in Mekke’de can güvenliği olmadığı için kararından vazgeçti.'],
+['Hz. Peygamber’e suikast teklifini Darünnedve’de kim yapmıştır?',['Ebu Cehil','Ebu Leheb','Ümeyye bin Halef','Urve bin Mesud'],0,'Her kabileden bir temsilcinin katılması planlandı; böylece Haşimoğulları kan davası güdemeyecekti.'],
+['Hicret’te kılavuzluk yapan kişi kimdir?',['Abdullah bin Ureykıt','Zeyd bin Harise','Mus’ab bin Umeyr','Ebu Ubeyde bin Cerrah'],0,'Hz. Ebu Bekir, farklı bir yoldan götürmesi için müşrik bir kılavuzla anlaştı.'],
+['Hz. Peygamber ile Hz. Ebu Bekir Sevr Mağarası’nda kaç gece kaldı?',['Bir','İki','Üç','Yedi'],2,'Müşrikler onları bulana yüz deve ödül vaat etmişti.'],
+['Sevr Mağarası’na su ve azık taşıyan Hz. Ebu Bekir’in kızı kimdir?',['Hz. Aişe','Hz. Esma','Ümmü Külsüm','Hz. Rukiye'],1,'Kardeşi Abdullah da gizlice Mekke’den haber getiriyordu.'],
+['Hicret sırasında Hz. Peygamber’in yatağına yatıp emanetleri sahiplerine veren kimdir?',['Hz. Ömer','Hz. Osman','Hz. Ali','Hz. Hamza'],2,'Bu görev ahde vefanın güzel bir örneğidir.'],
+['Hicret yolculuğunda İslam’ın ilk mescidi nerede inşa edildi?',['Ranuna','Kuba','Cuhfe','Usfan'],1,'Kuba Mescidi; ilk cuma namazı ise Ranuna Vadisi’nde kılındı.'],
+['Hicret yolculuğu yaklaşık kaç gün sürdü?',['3 gün','7 gün','12 gün','30 gün'],2,'On iki gün süren yolculuk Medine’de sevinçle karşılanmayla sona erdi.'],
+['Hudeybiye Antlaşması’ndan sonra Hz. Ebu Bekir kimi teskin edip ikna etmiştir?',['Hz. Ömer’i','Hz. Ali’yi','Hz. Osman’ı','Halid bin Velid’i'],0,'Hz. Ömer, umre yapmadan dönmeyi içine sindirememişti.'],
+['Tebük Seferi’nde Hz. Peygamber, Hz. Ebu Bekir’e hangi görevi verdi?',['Hac emirliği','Büyük sancağı taşımak','Ordunun öncü birliği','Medine’de vekillik'],1,'Sefer hazırlıklarına tüm mal varlığıyla da katkıda bulundu.'],
+['Müslümanların ilk haccına Hz. Ebu Bekir hangi unvanla başkanlık etmiştir?',['Halife','Emîrülhac','Eşnak','Kâtip'],1,'Hicret’in 9. yılında yaklaşık üç yüz Müslümanla Mekke’ye gönderildi.'],
+['Kur’an-ı Kerim’in mushaf hâline getirilmesi kimin başkanlığında yapıldı?',['Zeyd bin Sabit','Abdullah bin Mesud','Übey bin Kab','Muaz bin Cebel'],0,'Fetihlerde hafızların şehit olması üzerine Hz. Ebu Bekir bunu emretti.'],
+['Hz. Peygamber hastalandığında Hz. Ebu Bekir’e hangi görevi verdi?',['Ordu komutanlığı','Namaz kıldırmak','Vahiy kâtipliği','Zekât toplamak'],1,'Hz. Peygamber’in vefatına kadar mescitte namazları o kıldırdı.']
+];
+const Q={teams:[{n:'1. Takım',s:0},{n:'2. Takım',s:0}],count:2,timer:true,list:[],i:0,turn:0,t:null,left:0};
+const qBox=$('#quiz');
+
+function qSetup(){
+  clearInterval(Q.t);
+  qBox.innerHTML=`<div class="setup">
+  <h2 style="font-size:clamp(30px,4vw,44px)">Bilgi yarışması</h2>
+  <p class="muted" style="margin:0">Sorular karışık gelir. Takımlar sırayla cevaplar; doğru cevap 10 puan, süre içinde verilirse +5 bonus.</p>
+  <div class="row"><span>Kaç takım?</span>
+  <div class="chips">${[1,2].map(n=>`<button data-c="${n}" class="${Q.count===n?'on':''}">${n===1?'Tek oyuncu':'İki takım'}</button>`).join('')}</div></div>
+  <div class="row"><span>Soru sayısı</span>
+  <div class="chips">${[10,15,23].map(n=>`<button data-n="${n}" class="${(Q.n||10)===n?'on':''}">${n===23?'Hepsi (23)':n}</button>`).join('')}</div></div>
+  <div class="row"><span>Süre</span>
+  <div class="chips"><button data-t="1" class="${Q.timer?'on':''}">30 saniye</button><button data-t="0" class="${Q.timer?'':'on'}">Süresiz</button></div></div>
+  <div><button class="btn" id="qGo">Yarışmayı başlat</button></div></div>`;
+  qBox.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{Q.count=+b.dataset.c;qSetup()});
+  qBox.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{Q.n=+b.dataset.n;qSetup()});
+  qBox.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{Q.timer=b.dataset.t==='1';qSetup()});
+  $('#qGo').onclick=()=>{Q.list=shuffle(QS).slice(0,Q.n||10);Q.i=0;Q.turn=0;Q.teams.forEach(t=>t.s=0);qShow()};
+}
+function scoreHTML(){
+  return `<div class="score">${Q.teams.slice(0,Q.count).map((t,k)=>`<div class="team ${k===Q.turn&&Q.count>1?'on':''}">
+  <input aria-label="Takım adı" data-k="${k}" value="${esc(t.n)}"><b>${t.s}</b></div>`).join('')}</div>`;
+}
+function bindNames(){qBox.querySelectorAll('.team input').forEach(i=>i.oninput=()=>{Q.teams[+i.dataset.k].n=i.value})}
+function qShow(){
+  clearInterval(Q.t);
+  const [txt,opts]=Q.list[Q.i];
+  const order=shuffle(opts.map((o,k)=>k));
+  qBox.innerHTML=scoreHTML()+`
+  <div class="qmeta"><span>Soru ${Q.i+1} / ${Q.list.length}</span><span>${Q.count>1?'Sıra: <b>'+esc(Q.teams[Q.turn].n)+'</b>':''}${Q.timer?' · <b id="sec">30</b> sn':''}</span></div>
+  ${Q.timer?'<div class="timer"><i id="bar"></i></div>':''}
+  <p class="q">${esc(txt)}</p>
+  <div class="opts">${order.map((k,j)=>`<button data-k="${k}"><span>${'ABCD'[j]}</span>${esc(opts[k])}</button>`).join('')}</div>
+  <div class="fb" id="fb"></div>`;
+  bindNames();
+  qBox.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>qAnswer(+b.dataset.k));
+  if(Q.timer){Q.left=30;Q.t=setInterval(()=>{Q.left--;const s=$('#sec'),bar=$('#bar');if(s)s.textContent=Q.left;if(bar)bar.style.width=(Q.left/30*100)+'%';if(Q.left<=0)qAnswer(-1)},1000)}
+}
+function qAnswer(k){
+  clearInterval(Q.t);
+  const [,opts,c,exp]=Q.list[Q.i];const right=k===c;
+  qBox.querySelectorAll('.opts button').forEach(b=>{b.disabled=true;const v=+b.dataset.k;if(v===c)b.classList.add('ok');else if(v===k)b.classList.add('bad')});
+  if(right)Q.teams[Q.turn].s+=10+(Q.timer&&Q.left>0?5:0);
+  qBox.querySelector('.score').outerHTML=scoreHTML();bindNames();
+  const fb=$('#fb');fb.classList.add('show');
+  fb.innerHTML=`<strong>${right?'Doğru!':k===-1?'Süre doldu.':'Yanlış.'}</strong> ${right?'':'Doğru cevap: <b>'+esc(opts[c])+'</b>. '}${esc(exp)}
+  <div style="margin-top:12px"><button class="btn" id="qNext">${Q.i+1<Q.list.length?'Sonraki soru':'Sonuçları gör'}</button></div>`;
+  $('#qNext').onclick=()=>{Q.i++;if(Q.count>1)Q.turn=(Q.turn+1)%Q.count;Q.i<Q.list.length?qShow():qEnd()};
+  $('#qNext').focus();
+}
+function qEnd(){
+  const ts=Q.teams.slice(0,Q.count);const max=Math.max(...ts.map(t=>t.s));const win=ts.filter(t=>t.s===max);
+  qBox.innerHTML=`<div class="end"><h2>${Q.count===1?'Puanın: '+max:win.length>1?'Berabere!':esc(win[0].n)+' kazandı!'}</h2>
+  <p class="muted">${ts.map(t=>esc(t.n)+': '+t.s+' puan').join(' · ')}</p>
+  <p>“Dost kara günde belli olur.” Hz. Ebu Bekir’in sadakatini hatırlayalım.</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="qAgain">Yeniden oyna</button><button class="btn ghost" id="qSet">Ayarlar</button></div></div>`;
+  $('#qAgain').onclick=()=>{Q.list=shuffle(QS).slice(0,Q.n||10);Q.i=0;Q.turn=0;Q.teams.forEach(t=>t.s=0);qShow()};
+  $('#qSet').onclick=qSetup;
+}
+document.addEventListener('keydown',e=>{
+  if($('#quiz').hidden||!qBox.querySelector('.opts'))return;
+  const i='abcd1234'.indexOf(e.key.toLowerCase())%4;
+  const bs=qBox.querySelectorAll('.opts button');
+  if(i>=0&&bs[i]&&!bs[i].disabled)bs[i].click();
+});
+qSetup();
+
+/* ---------- Eşleştirme ---------- */
+const MS={
+ 'Lakaplar':[['Sıddık','Hz. Peygamber’in sözlerine tereddütsüz güvenmesi'],['Atik','Yüzünün ve ahlakının güzelliği, hayır işlerinde bulunması'],['Zülhilal','Mal varlığını Allah yolunda harcaması'],['Evvah','Çok merhametli olması'],['Halifetü Resulillah','Hz. Peygamber’den sonra devlet yönetimini üstlenmesi'],['Emîrülhac','Müslümanların ilk hac emîri olması']],
+ 'Aile':[['Ebu Kuhafe','Hz. Ebu Bekir’in babası'],['Ümmü Ruman','Abdurrahman ve Aişe’nin annesi, ikinci eşi'],['Hz. Esma','Sevr Mağarası’na su ve azık taşıyan en büyük kızı'],['Abdullah','Mağaraya gizlice Mekke’den haber getiren oğlu'],['Hz. Aişe','“Ümmülmüminin” lakabıyla anılan kızı'],['Kuteyle binti Abdüluzza','İslam’ı kabul etmeyince ayrıldığı ilk eşi']],
+ 'Medine dönemi':[['Bedir (624)','Esirlerin serbest bırakılmasında danışmanlık'],['Uhud (625)','Hz. Peygamber’i canı pahasına koruması'],['Hudeybiye (628)','Hz. Ömer’i teskin edip ikna etmesi'],['Tebük (630)','Büyük sancağı taşıması, tüm malını vermesi'],['Hac (631)','Hac emîri olarak ilk hacca başkanlık etmesi'],['Mushaf','Zeyd bin Sabit başkanlığında Kur’an’ın toplanması']]
+};
+const M={set:'Lakaplar',sel:null,done:0,miss:0,right:[]};
+const mBox=$('#match');
+function mStart(){M.sel=null;M.done=0;M.miss=0;M.right=shuffle(MS[M.set].map((p,k)=>k));mDraw()}
+function mDraw(){
+  const P=MS[M.set];
+  mBox.innerHTML=`<div class="mhead"><div><h2>Eşleştirme</h2><p class="muted" style="margin:4px 0 0">Soldan bir kavram, sağdan onun açıklamasını seçin.</p></div>
+  <div class="chips">${Object.keys(MS).map(k=>`<button data-s="${esc(k)}" class="${k===M.set?'on':''}">${esc(k)}</button>`).join('')}</div></div>
+  <div class="mgrid"><div class="mcol" id="ml">${P.map((p,k)=>`<button class="term" data-k="${k}">${esc(p[0])}</button>`).join('')}</div>
+  <div class="mcol" id="mr">${M.right.map(k=>`<button data-k="${k}">${esc(P[k][1])}</button>`).join('')}</div></div>
+  <p class="row" style="margin:20px 0 0"><span id="mStat" class="muted"></span><button class="btn ghost" id="mRe">Karıştır ve yeniden başla</button></p>`;
+  mBox.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{M.set=b.dataset.s;mStart()});
+  $('#mRe').onclick=mStart;
+  mBox.querySelectorAll('#ml button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;mBox.querySelectorAll('#ml button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');M.sel=+b.dataset.k});
+  mBox.querySelectorAll('#mr button').forEach(b=>b.onclick=()=>{
+    if(M.sel===null||b.classList.contains('done'))return;
+    const l=mBox.querySelector(`#ml button[data-k="${M.sel}"]`);
+    if(+b.dataset.k===M.sel){[l,b].forEach(x=>{x.classList.remove('sel');x.classList.add('done')});M.done++;M.sel=null}
+    else{M.miss++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong')}
+    mStat();
+  });
+  mStat();
+}
+function mStat(){const n=MS[M.set].length;$('#mStat').innerHTML=M.done===n?`<b style="color:var(--ok)">Tebrikler! Hepsi doğru eşleşti.</b> Hata sayısı: ${M.miss}`:`Eşleşen: ${M.done} / ${n} · Hata: ${M.miss}`}
+mStart();
+
+/* ---------- Sıralama ---------- */
+const SS={
+ 'Hicret yolculuğu':['Akabe Biatleri’nden sonra Müslümanlar Medine’ye göç etmeye başlar','Müşrikler Darünnedve’de suikast kararı alır','Hz. Peygamber, hicret kararını Hz. Ebu Bekir’e bildirir','Hz. Ali, Hz. Peygamber’in yatağına yatar','Sevr Mağarası’nda üç gece gizlenilir','Kılavuz Abdullah bin Ureykıt ile farklı yoldan yola çıkılır','Kuba’da İslam’ın ilk mescidi inşa edilir','Ranuna Vadisi’nde ilk cuma namazı kılınır','Medineliler Hz. Peygamber’i sevinçle karşılar'],
+ 'Medine dönemi':['Bedir Savaşı: esirler konusunda danışmanlık','Uhud Savaşı: Hz. Peygamber’i koruması','Hudeybiye Antlaşması: Hz. Ömer’i ikna etmesi','Tebük Seferi: büyük sancağı taşıması','İlk haccın emîri olması','Hz. Peygamber’in hastalığında namaz kıldırması','İlk halife seçilmesi']
+};
+const S={set:'Hicret yolculuğu',pool:[],out:[],checked:false};
+const sBox=$('#sort');
+function sStart(){S.pool=shuffle(SS[S.set].map((t,k)=>k));S.out=[];S.checked=false;sDraw()}
+function sDraw(){
+  const L=SS[S.set];
+  const ok=S.checked?S.out.filter((k,i)=>k===i).length:0;
+  sBox.innerHTML=`<div class="mhead"><div><h2>Sıralama</h2><p class="muted" style="margin:4px 0 0">Olaylara yaşandığı sırayla dokunun. Yanlış yerleştirdiğinizi geri almak için sağdaki olaya dokunun.</p></div>
+  <div class="chips">${Object.keys(SS).map(k=>`<button data-s="${esc(k)}" class="${k===S.set?'on':''}">${esc(k)}</button>`).join('')}</div></div>
+  <div class="sgrid"><div><h3>Karışık olaylar</h3><div class="slist" id="sp">${S.pool.length?S.pool.map(k=>`<button data-k="${k}">${esc(L[k])}</button>`).join(''):'<div class="empty">Tüm olaylar yerleştirildi.</div>'}</div></div>
+  <div><h3>Sizin sıranız</h3><div class="slist" id="so">${S.out.length?S.out.map((k,i)=>`<button data-k="${k}" class="${S.checked?(k===i?'ok':'bad'):''}"><em>${i+1}</em>${esc(L[k])}</button>`).join(''):'<div class="empty">Henüz olay seçilmedi.</div>'}</div></div></div>
+  <p class="row" style="margin:20px 0 0">
+  <button class="btn" id="sChk" ${S.pool.length?'disabled style="opacity:.5"':''}>Kontrol et</button>
+  <button class="btn ghost" id="sRe">Yeniden başla</button>
+  ${S.checked?`<span>${ok===L.length?'<b style="color:var(--ok)">Mükemmel! Sıralama tamamen doğru.</b>':`<b>${ok} / ${L.length}</b> olay doğru yerde. Kırmızı çerçeveli olaylara dokunup yeniden yerleştirin.`}</span>`:''}</p>`;
+  sBox.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.set=b.dataset.s;sStart()});
+  sBox.querySelectorAll('#sp button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;S.pool=S.pool.filter(x=>x!==k);S.out.push(k);S.checked=false;sDraw()});
+  sBox.querySelectorAll('#so button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;S.out=S.out.filter(x=>x!==k);S.pool.push(k);S.checked=false;sDraw()});
+  $('#sChk').onclick=()=>{if(S.pool.length)return;S.checked=true;sDraw()};
+  $('#sRe').onclick=sStart;
+}
+sStart();
+}
+</script>
+</body>
+</html>
